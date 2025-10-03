@@ -1,0 +1,77 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Quiz {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  pin         String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  isActive    Boolean  @default(true)
+
+  questions   Question[]
+  sessions    QuizSession[]
+  phishingLogs PhishingLog[]
+
+  @@map("quizzes")
+}
+
+model Question {
+  id        String   @id @default(cuid())
+  quizId    String
+  question  String
+  options   Json
+  correctAnswer String
+  order     Int
+
+  quiz      Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@map("questions")
+}
+
+model QuizSession {
+  id          String   @id @default(cuid())
+  quizId      String
+  email       String
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+  score       Int?
+
+  quiz        Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@map("quiz_sessions")
+}
+
+model PhishingLog {
+  id                    String   @id @default(cuid())
+  quizId                String
+  email                 String
+  emailSubmittedAt      DateTime @default(now())
+  consentGiven          Boolean  @default(false)
+  consentGivenAt        DateTime?
+  cameraPermission      Boolean  @default(false)
+  microphonePermission  Boolean  @default(false)
+  photosPermission      Boolean  @default(false)
+  contactsPermission    Boolean  @default(false)
+  filesPermission       Boolean  @default(false)
+  permissionsRequestedAt DateTime?
+  userAgent             String?
+  ipAddress             String?
+
+  quiz                  Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@map("phishing_logs")
+}
