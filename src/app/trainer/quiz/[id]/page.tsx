@@ -130,7 +130,7 @@ export default function QuizDetailPage() {
 
   const generateQRCode = async () => {
     try {
-      const quizUrl = `${window.location.origin}/quiz/${params.id as string}`
+      const quizUrl = `${window.location.origin}/quiz/${params.id as string}/welcome`
       setQrCodeUrl(quizUrl)
 
       // Wait for canvas to be rendered

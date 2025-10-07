@@ -40,8 +40,8 @@ export default function JoinQuizPage() {
       const data = await response.json();
 
       if (response.ok && data.quizId) {
-        // Redirect to quiz page
-        router.push(`/quiz/${data.quizId}`);
+        // Redirect to welcome page
+        router.push(`/quiz/${data.quizId}/welcome`);
       } else {
         setError(data.error || "PIN tidak valid");
       }
