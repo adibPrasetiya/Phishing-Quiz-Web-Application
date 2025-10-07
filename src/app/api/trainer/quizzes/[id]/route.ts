@@ -47,3 +47,41 @@ export async function GET(
     )
   }
 }
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params
+
+    // Check if quiz exists
+    const quiz = await prisma.quiz.findUnique({
+      where: { id },
+    })
+
+    if (!quiz) {
+      return NextResponse.json(
+        { error: 'Quiz not found' },
+        { status: 404 }
+      )
+    }
+
+    // Delete quiz and all related data (cascade delete)
+    // Prisma will automatically delete related questions, sessions, and phishing logs
+    await prisma.quiz.delete({
+      where: { id },
+    })
+
+    return NextResponse.json(
+      { message: 'Quiz deleted successfully' },
+      { status: 200 }
+    )
+  } catch (error) {
+    console.error('Error deleting quiz:', error)
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    )
+  }
+}

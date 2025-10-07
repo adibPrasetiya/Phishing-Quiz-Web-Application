@@ -167,6 +167,16 @@
   box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
 }
 
+.fun-button-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+}
+
+.fun-button-danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+}
+
 .fun-button-outline {
   background: white;
   border: 2px solid #e5e7eb;

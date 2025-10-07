@@ -190,6 +190,80 @@ export default function QuizDetailPage() {
     }
   }
 
+  const deleteQuiz = async () => {
+    if (!quiz) return
+
+    if (!confirm(`Apakah Anda yakin ingin menghapus quiz "${quiz.title}"?\n\nSemua data terkait (pertanyaan, sesi, dan log phishing) akan ikut terhapus.`)) {
+      return
+    }
+
+    try {
+      const response = await fetch(`/api/trainer/quizzes/${params.id as string}`, {
+        method: 'DELETE',
+      })
+
+      if (response.ok) {
+        alert('Quiz berhasil dihapus!')
+        window.location.href = '/trainer'
+      } else {
+        const data = await response.json()
+        alert(data.error || 'Gagal menghapus quiz')
+      }
+    } catch (error) {
+      console.error('Error deleting quiz:', error)
+      alert('Terjadi kesalahan saat menghapus quiz')
+    }
+  }
+
+  const deletePhishingLog = async (logId: string, email: string) => {
+    if (!confirm(`Apakah Anda yakin ingin menghapus log phishing untuk email "${email}"?`)) {
+      return
+    }
+
+    try {
+      const response = await fetch(`/api/trainer/phishing-logs/${logId}`, {
+        method: 'DELETE',
+      })
+
+      if (response.ok) {
+        alert('Log phishing berhasil dihapus!')
+        loadPhishingLogs()
+      } else {
+        const data = await response.json()
+        alert(data.error || 'Gagal menghapus log')
+      }
+    } catch (error) {
+      console.error('Error deleting phishing log:', error)
+      alert('Terjadi kesalahan saat menghapus log')
+    }
+  }
+
+  const deleteAllPhishingLogs = async () => {
+    if (!quiz) return
+
+    if (!confirm(`Apakah Anda yakin ingin menghapus SEMUA log phishing untuk quiz ini?\n\nTindakan ini tidak dapat dibatalkan!`)) {
+      return
+    }
+
+    try {
+      const response = await fetch(`/api/trainer/quizzes/${params.id as string}/logs`, {
+        method: 'DELETE',
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        alert(`${data.count} log phishing berhasil dihapus!`)
+        loadPhishingLogs()
+      } else {
+        const data = await response.json()
+        alert(data.error || 'Gagal menghapus semua log')
+      }
+    } catch (error) {
+      console.error('Error deleting all phishing logs:', error)
+      alert('Terjadi kesalahan saat menghapus semua log')
+    }
+  }
+
   if (isLoading) {
     return (
       <div className="trainer-dashboard">
@@ -263,6 +337,20 @@ export default function QuizDetailPage() {
                     Aktifkan
                   </>
                 )}
+              </button>
+              <button
+                type="button"
+                className="fun-button fun-button-danger"
+                onClick={deleteQuiz}
+                title="Hapus Quiz"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  <line x1="10" y1="11" x2="10" y2="17" />
+                  <line x1="14" y1="11" x2="14" y2="17" />
+                </svg>
+                Hapus Quiz
               </button>
               <Link href="/trainer" className="fun-button fun-button-outline">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -505,6 +593,20 @@ export default function QuizDetailPage() {
               <div className="d-flex justify-content-between align-items-center">
                 <h5 className="mb-0 fw-semibold">Log Aktivitas Phishing</h5>
                 <div className="d-flex align-items-center gap-2">
+                  {phishingLogs.length > 0 && (
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-danger"
+                      onClick={deleteAllPhishingLogs}
+                      title="Hapus semua log"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{marginRight: '6px'}}>
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                      Hapus Semua Log
+                    </button>
+                  )}
                   <div className={`badge ${isConnected ? 'bg-success' : 'bg-secondary'}`}>
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" style={{marginRight: '6px'}}>
                       <circle cx="12" cy="12" r="10" />
@@ -534,6 +636,7 @@ export default function QuizDetailPage() {
                         <th className="border-0">Consent</th>
                         <th className="border-0">Permissions</th>
                         <th className="border-0">Device Info</th>
+                        <th className="border-0">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -637,6 +740,21 @@ export default function QuizDetailPage() {
                                 </small>
                               )}
                             </div>
+                          </td>
+                          <td className="align-middle">
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-danger"
+                              onClick={() => deletePhishingLog(log.id, log.email)}
+                              title="Hapus log"
+                            >
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <polyline points="3 6 5 6 21 6" />
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                <line x1="10" y1="11" x2="10" y2="17" />
+                                <line x1="14" y1="11" x2="14" y2="17" />
+                              </svg>
+                            </button>
                           </td>
                         </tr>
                       ))}
